@@ -268,3 +268,41 @@ test("search, filtering, and a mocked catalog refresh remain functional", async 
   assert.match(getElement("content-grid").innerHTML, /JavaScript/);
   assert.doesNotMatch(getElement("content-grid").innerHTML, /Chrome/);
 });
+
+
+test("mobile search displays 24 results, loads more, and resets on a new query", () => {
+  const { runtime, getElement } = createRuntime({
+    window: { addEventListener: () => {}, scrollY: 0, matchMedia: () => ({ matches: true }) },
+  });
+  runtime.fixture = Array.from({ length: 53 }, (_, i) => ({
+    "File Name": "Item " + i,
+    Path: "Folder/" + i,
+    _sourceType: "Software",
+  }));
+  evaluate(runtime, "allData = fixture; renderResults()");
+  const countCards = () => (getElement("content-grid").innerHTML.match(/class="card-item"/g) || []).length;
+  assert.equal(countCards(), 24);
+  assert.equal(getElement("resultCount").textContent, "عرض 24 من 53 نتيجة");
+  getElement("showMoreResults")._listeners.click();
+  assert.equal(countCards(), 48);
+  evaluate(runtime, "renderResults()");
+  assert.equal(countCards(), 48);
+  getElement("showMoreResults")._listeners.click();
+  assert.equal(countCards(), 53);
+  assert.equal(getElement("showMoreResults").classList.contains("hidden"), true);
+  getElement("searchInput").value = "Item 1";
+  evaluate(runtime, "renderResults()");
+  assert.equal(countCards(), 11);
+  getElement("searchInput").value = "";
+  evaluate(runtime, "renderResults()");
+  assert.equal(countCards(), 24);
+});
+
+test("desktop retains its initial 150 results and makes the rest reachable", () => {
+  const { runtime, getElement } = createRuntime();
+  runtime.fixture = Array.from({ length: 151 }, (_, i) => ({ "File Name": "Item " + i, _sourceType: "Software" }));
+  evaluate(runtime, "allData = fixture; renderResults()");
+  assert.equal(getElement("resultCount").textContent, "عرض 150 من 151 نتيجة");
+  getElement("showMoreResults")._listeners.click();
+  assert.equal(getElement("resultCount").textContent, "عرض 151 من 151 نتيجة");
+});

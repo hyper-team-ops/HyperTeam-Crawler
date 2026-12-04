@@ -2036,3 +2036,151 @@ html.light .footer-h-icon {
   border-color: #e9c99f;
   color: #b87512;
 }
+
+
+/* Mobile-first archive: preserve the desktop layout and the existing theme. */
+.mobile-search-link,
+.filter-label-short {
+  display: none;
+}
+
+#hard-drives,
+.card-title {
+  scroll-margin-top: 96px;
+}
+
+.search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.show-more-results {
+  display: block;
+  margin: 1rem auto 0;
+  padding: .55rem 1.25rem;
+  min-height: 44px;
+  border: 1px solid var(--brand-gold);
+  border-radius: 12px;
+  color: var(--text-primary);
+  background: var(--card-bg);
+  font-weight: 700;
+}
+
+#hard-drives :focus-visible,
+.mobile-search-link:focus-visible {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .header-container {
+    height: 60px;
+    padding-inline: 12px;
+    gap: 8px;
+  }
+  .logo-link { gap: 6px; min-width: 0; }
+  .logo-box { width: 36px; height: 36px; flex: 0 0 36px; }
+  .logo-title { font-size: .85rem; letter-spacing: 0; white-space: nowrap; }
+  .logo-subtitle { font-size: 9px; letter-spacing: 0; }
+  .header-actions { gap: 2px; flex-shrink: 0; }
+  .btn-cta-desktop { display: none; }
+  .mobile-search-link,
+  .header-actions .btn-theme,
+  .header-actions .btn-mobile-menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 1rem;
+  }
+  .mobile-search-link { color: var(--brand-gold); }
+
+  #hard-drives, .card-title { scroll-margin-top: 72px; }
+  .drives-section { padding: 16px 0 32px; }
+  .drives-section .section-container { padding-inline: 12px; }
+  .drives-section .section-header { margin: 0 0 12px; text-align: start; }
+  .drives-section .section-tag { display: none; }
+  .drives-section .section-title { font-size: 1.3rem; line-height: 1.5; margin: 0; }
+  .drives-section .section-subtitle { font-size: .72rem; margin: 2px 0 0; }
+  .search-filter-box {
+    padding: 10px;
+    border-radius: 14px;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .search-input {
+    min-height: 48px;
+    padding: 8px 36px 8px 44px;
+    border-radius: 10px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .search-icon { right: 12px; font-size: 1rem; pointer-events: none; }
+  .btn-clear-search {
+    left: 0;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    font-size: 1rem;
+  }
+  .filter-buttons { gap: 5px; }
+  .filter-btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    font-size: .75rem;
+    white-space: nowrap;
+  }
+  .filter-btn.active { border: 1px solid transparent; }
+  .filter-label-full, .filter-btn i { display: none; }
+  .filter-label-short { display: inline; }
+  .result-count-label { font-size: .75rem; line-height: 1.5; }
+
+  .cards-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .card-item {
+    min-width: 0;
+    padding: 12px;
+    border-radius: 14px;
+    box-shadow: none;
+  }
+  .card-item:hover { transform: none; }
+  .card-header { gap: 8px; margin-bottom: 6px; }
+  .card-size { flex-shrink: 0; padding: 2px 8px; }
+  .card-category { min-width: 0; overflow-wrap: anywhere; text-align: end; }
+  .card-title { font-size: 1rem; line-height: 1.5; margin-bottom: 4px; overflow-wrap: anywhere; }
+  .card-desc {
+    font-size: .75rem;
+    margin-bottom: 8px;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .card-tags { gap: 4px; margin-bottom: 8px; }
+  .tag-badge { padding: 2px 6px; overflow-wrap: anywhere; }
+  .card-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 6px;
+    padding-top: 8px;
+  }
+  .card-footer > :nth-child(3) { grid-column: 1 / -1; }
+  .btn-card-tree, .btn-card-bot {
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px;
+    border-radius: 8px;
+    font-size: .75rem;
+    line-height: 1.4;
+    text-align: center;
+    gap: 5px;
+  }
+  .btn-card-tree span, .btn-card-bot span { min-width: 0; overflow-wrap: anywhere; }
+  .empty-state-box { padding: 24px 12px; border-radius: 14px; }
+  .empty-state-icon { font-size: 2rem; margin-bottom: 8px; }
+}

@@ -80,6 +80,9 @@
 
         <!-- Actions -->
         <div class="header-actions">
+          <a href="#hard-drives" class="mobile-search-link" aria-label="البحث في الأرشيف" title="البحث في الأرشيف">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          </a>
           <button id="theme-toggle" class="btn-theme" title="تبديل الوضع الليلي / النهاري">
             <i id="theme-icon" class="fa-solid fa-moon"></i>
           </button>
@@ -293,36 +296,39 @@
               <i class="fa-solid fa-magnifying-glass search-icon"></i>
               <input
                 id="searchInput"
-                type="text"
-                placeholder="ابحث عن اسم كورس، برنامج، مسار، أو تصنيف..."
+                type="search"
+                enterkeyhint="search"
+                aria-label="البحث في الأرشيف"
+                placeholder="ابحث عن برنامج أو دورة…"
                 class="search-input"
               />
-              <button id="clearSearchBtn" class="btn-clear-search hidden"><i class="fa-solid fa-xmark"></i></button>
+              <button type="button" id="clearSearchBtn" class="btn-clear-search hidden" aria-label="مسح البحث"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
             <div class="filter-buttons" id="filter-buttons">
-              <button class="filter-btn tab-btn active" data-type="All">الكل (ALL)</button>
-              <button class="filter-btn tab-btn" data-type="Software">
-                <i class="fa-solid fa-laptop-code"></i> البرامج والأدوات
+              <button class="filter-btn tab-btn active" data-type="All" aria-pressed="true"><span class="filter-label-full">الكل (ALL)</span><span class="filter-label-short">الكل</span></button>
+              <button class="filter-btn tab-btn" data-type="Software" aria-pressed="false">
+                <i class="fa-solid fa-laptop-code" aria-hidden="true"></i> <span class="filter-label-full">البرامج والأدوات</span><span class="filter-label-short">برامج</span>
               </button>
-              <button class="filter-btn tab-btn" data-type="Course">
-                <i class="fa-solid fa-graduation-cap"></i> الكورسات والشروحات
+              <button class="filter-btn tab-btn" data-type="Course" aria-pressed="false">
+                <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> <span class="filter-label-full">الكورسات والشروحات</span><span class="filter-label-short">دورات</span>
               </button>
-               <button class="filter-btn tab-btn" data-type="Programming">
-                <i class="fa-solid fa-code"></i> البرمجة (Programming)
+               <button class="filter-btn tab-btn" data-type="Programming" aria-pressed="false">
+                <i class="fa-solid fa-code" aria-hidden="true"></i> <span class="filter-label-full">البرمجة (Programming)</span><span class="filter-label-short">برمجة</span>
               </button>
-              <button class="filter-btn tab-btn" data-type="OS">
-                <i class="fa-brands fa-windows"></i> أنظمة التشغيل (OS)
+              <button class="filter-btn tab-btn" data-type="OS" aria-pressed="false">
+                <i class="fa-brands fa-windows" aria-hidden="true"></i> <span class="filter-label-full">أنظمة التشغيل (OS)</span><span class="filter-label-short">أنظمة</span>
               </button>
             </div>
 
-            <div id="resultCount" class="result-count-label">جارٍ معالجة البيانات...</div>
+            <div id="resultCount" class="result-count-label" role="status" aria-live="polite">جارٍ معالجة البيانات...</div>
           </div>
 
           <!-- CARDS CONTAINER FOR GOOGLE SHEETS DATA -->
           <div id="content-grid" class="cards-grid">
             <!-- Dynamic Google Sheets Cards Injected Here -->
           </div>
+          <button type="button" id="showMoreResults" class="show-more-results hidden">عرض المزيد</button>
         </div>
       </section>
 

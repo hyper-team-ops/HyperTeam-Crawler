@@ -10,12 +10,16 @@ const TELEGRAM_REQUEST_URL = `https://t.me/${TELEGRAM_BOT}?start=request`;
 let allData = [];
 let activeType = "All";
 let loadedOnce = false;
+let lastSearchKey = null;
+let visibleLimit = 0;
+const resultPageSize = () => window.matchMedia?.("(max-width: 767px)").matches ? 24 : 150;
 
 // DOM Elements
 const searchInput = document.getElementById("searchInput");
 const clearSearchBtn = document.getElementById("clearSearchBtn");
 const contentGrid = document.getElementById("content-grid");
 const resultCount = document.getElementById("resultCount");
+const showMoreResults = document.getElementById("showMoreResults");
 const syncStatus = document.getElementById("syncStatus");
 const tabs = [...document.querySelectorAll(".tab-btn")];
 
@@ -253,6 +257,11 @@ function showOfficeOnlyModal(courseName) {
 function renderResults() {
   if (!contentGrid) return;
   const query = searchInput.value.trim().toLocaleLowerCase();
+  const searchKey = JSON.stringify([query, activeType]);
+  if (searchKey !== lastSearchKey) {
+    visibleLimit = resultPageSize();
+    lastSearchKey = searchKey;
+  }
 
   const filtered = allData.filter((row) => {
     let typeMatch = false;
@@ -274,9 +283,14 @@ function renderResults() {
 
   if (clearSearchBtn) clearSearchBtn.classList.toggle("hidden", !query);
 
+  const shown = Math.min(visibleLimit, filtered.length);
+  if (showMoreResults) {
+    showMoreResults.classList.toggle("hidden", shown >= filtered.length);
+    showMoreResults.textContent = `عرض المزيد (${filtered.length - shown} متبقية)`;
+  }
   if (resultCount) {
     resultCount.textContent = filtered.length
-      ? `تم العثور على ${filtered.length} عنصر من Google Sheets`
+      ? `عرض ${shown} من ${filtered.length} نتيجة`
       : query
         ? "لا توجد نتائج مطابقة لبحثك"
         : "لا توجد عناصر في هذا التصنيف";
@@ -294,7 +308,7 @@ function renderResults() {
   }
 
   contentGrid.innerHTML = filtered
-    .slice(0, 150)
+    .slice(0, visibleLimit)
     .map((row) => {
       const rowIndex = allData.indexOf(row);
       const name = escapeHtml(getField(row, "File Name", "بدون اسم"));
@@ -339,10 +353,10 @@ function renderResults() {
                         <span class="card-category">${category}</span>
                     </div>
 
-                    <h3 class="card-title">${name}</h3>
+                    <h3 class="card-title" tabindex="-1"><bdi>${name}</bdi></h3>
 
                     <p class="card-desc" title="${path}">
-                        <i class="fa-solid fa-folder text-gold ml-1"></i> ${path}
+                        <i class="fa-solid fa-folder text-gold ml-1" aria-hidden="true"></i> <bdi>${path}</bdi>
                     </p>
 
                     <div class="card-tags">
@@ -375,7 +389,8 @@ function openDetailsModal(row) {
   const treeContainer = document.getElementById("modal-tree-content");
 
   treeContainer.innerHTML = `
-    <div class="tree-line" style="line-height: 1.6; white-space: pre-wrap;"><strong>التفاصيل:</strong><br>${escapeHtml(details)}</div>
+    <div class="tree-line" style="line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere;"><strong>التفاصيل:</strong><br>${escapeHtml(details)}</div>
+    <div class="tree-line" style="overflow-wrap: anywhere;"><strong>المسار:</strong> <bdi>${escapeHtml(getField(row, "Path", "مسار غير محدد"))}</bdi></div>
   `;
 
   const footer = document.querySelector(".modal-footer");
@@ -416,10 +431,23 @@ document.getElementById("close-modal")?.addEventListener("click", () => {
 tabs.forEach((tab) =>
   tab.addEventListener("click", () => {
     activeType = tab.dataset.type;
-    tabs.forEach((item) => item.classList.toggle("active", item === tab));
+    tabs.forEach((item) => {
+      item.classList.toggle("active", item === tab);
+      item.setAttribute?.("aria-pressed", String(item === tab));
+    });
     renderResults();
   }),
 );
+
+// Progressive results: keep all matches reachable without rendering every card at once.
+showMoreResults?.addEventListener("click", () => {
+  const previousLimit = visibleLimit;
+  visibleLimit += resultPageSize();
+  renderResults();
+  const nextTitle = contentGrid.children?.[previousLimit]?.querySelector(".card-title");
+  nextTitle?.focus({ preventScroll: true });
+  nextTitle?.scrollIntoView({ block: "start" });
+});
 
 // SEARCH INPUT LISTENERS
 searchInput?.addEventListener("input", renderResults);
@@ -433,7 +461,9 @@ clearSearchBtn?.addEventListener("click", () => {
 document.getElementById("startBrowsing")?.addEventListener("click", (e) => {
   e.preventDefault();
   document.getElementById("hard-drives").scrollIntoView({ behavior: "smooth", block: "start" });
-  searchInput.focus({ preventScroll: true });
+  if (!window.matchMedia?.("(max-width: 767px)").matches) {
+    searchInput.focus({ preventScroll: true });
+  }
 });
 
 // DARK / LIGHT THEME TOGGLE LOGIC (WITH LOCALSTORAGE)
@@ -474,6 +504,25 @@ mobileBtn?.addEventListener("click", () => {
   mobileMenu.classList.toggle("hidden");
 });
 
+// Keep the actual DOM order aligned with the mobile visual order and keyboard navigation.
+const mobileArchiveLayout = window.matchMedia?.("(max-width: 767px)");
+const archiveSection = document.getElementById("hard-drives");
+const heroSection = document.getElementById("hero");
+const aboutSection = document.getElementById("about");
+function syncArchiveLayout() {
+  const main = heroSection?.parentNode;
+  if (!main || !archiveSection || !aboutSection) return;
+  const reference = mobileArchiveLayout.matches ? heroSection : aboutSection.nextElementSibling;
+  if (reference !== archiveSection && archiveSection.nextElementSibling !== reference) {
+    main.insertBefore(archiveSection, reference);
+  }
+}
+if (mobileArchiveLayout) {
+  syncArchiveLayout();
+  if (mobileArchiveLayout.addEventListener) mobileArchiveLayout.addEventListener("change", syncArchiveLayout);
+  else mobileArchiveLayout.addListener?.(syncArchiveLayout);
+}
+
 // SINGLE DYNAMIC ACTIVE NAV ON SCROLL & CLICK
 const sections = document.querySelectorAll("section");
 const navLinks = document.querySelectorAll(".nav-desktop .nav-link");
@@ -503,10 +552,10 @@ allLinks.forEach((link) => {
 });
 
 function handleScrollNav() {
-  let scrollPosition = window.scrollY + 200;
+  const scrollPosition = window.scrollY + (mobileArchiveLayout?.matches ? 80 : 200);
 
   sections.forEach((section) => {
-    const sectionTop = section.offsetTop;
+    const sectionTop = section.getBoundingClientRect ? section.getBoundingClientRect().top + window.scrollY : section.offsetTop;
     const sectionHeight = section.offsetHeight;
     const sectionId = section.getAttribute("id");
 
